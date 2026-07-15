@@ -1,0 +1,28 @@
+# Root level Git Ignore
+
+# Dependencies
+node_modules/
+/frontend/node_modules/
+
+# Next.js Build files
+/frontend/.next/
+/frontend/out/
+/frontend/build/
+/frontend/.env.local
+/frontend/.env.development.local
+/frontend/.env.test.local
+/frontend/.env.production.local
+
+# Rust Build files
+/backend/target/
+/backend/Cargo.lock
+
+# Log files
+*.log
+/backend/*.log
+/frontend/*.log
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+Desktop.ini
