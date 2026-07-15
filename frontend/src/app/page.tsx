@@ -99,6 +99,7 @@ export default function LoginPage() {
           )}
 
           <button
+            id="btn-login-submit"
             type="submit"
             disabled={verifying}
             className="w-full bg-gradient-to-r from-purple-600 to-purple-800 hover:from-purple-500 hover:to-purple-700 disabled:opacity-50 text-white rounded-xl py-3.5 text-sm font-semibold shadow-lg shadow-purple-900/20 flex items-center justify-center gap-2 transition cursor-pointer"
@@ -124,6 +125,7 @@ export default function LoginPage() {
         </div>
 
         <button
+          id="btn-login-demo"
           onClick={handleStartDemoMode}
           className="w-full bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-purple-900/60 text-zinc-300 rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
         >

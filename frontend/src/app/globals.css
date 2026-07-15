@@ -44,7 +44,7 @@
 body {
   background-color: #040406;
   color: #f4f4f5;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
 }
 

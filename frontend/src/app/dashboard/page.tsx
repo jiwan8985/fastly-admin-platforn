@@ -7,6 +7,11 @@ import {
 import Link from "next/link";
 import { api } from "../../lib/api";
 import { StatChart } from "../../components/custom/StatChart";
+import { 
+  ResponseTimeComparisonChart, 
+  GeographicalTrafficChart, 
+  ChrTrendChart 
+} from "../../components/custom/AnalyticalCharts";
 
 interface FastlyService {
   id: string;
@@ -25,6 +30,15 @@ export default function OverviewPage() {
   const [hitRate, setHitRate] = useState(92.4);
   const [cacheHits, setCacheHits] = useState(1429810);
   const [cacheMiss, setCacheMiss] = useState(115902);
+  
+  // Custom Analytics States
+  const [chrTrendData, setChrTrendData] = useState<number[]>([91.5, 92.1, 91.8, 92.4, 92.0, 92.7, 93.1, 92.9, 93.5, 93.2, 93.8, 94.2, 94.0, 94.6, 95.1]);
+  const [popTrafficData, setPopTrafficData] = useState<any[]>([
+    { name: "아시아 태평양 (HND / Tokyo)", trafficPct: 42, requests: 28420 },
+    { name: "북미 동부 (IAD / Ashburn)", trafficPct: 28, requests: 18910 },
+    { name: "유럽 서부 (LHR / London)", trafficPct: 20, requests: 13540 },
+    { name: "기타 에지 노드 (POP)", trafficPct: 10, requests: 6790 }
+  ]);
 
   useEffect(() => {
     const token = localStorage.getItem("fastly_token");
@@ -65,9 +79,28 @@ export default function OverviewPage() {
       });
       setCacheHits(c => c + Math.floor(Math.random() * 4) + 2);
       setCacheMiss(c => c + (Math.floor(Math.random() * 4) === 0 ? 1 : 0));
+      
+      // Update CHR trend
+      setChrTrendData(prev => {
+        const target = aiEnabled ? 98.5 : 92.5;
+        const lastVal = prev[prev.length - 1];
+        const nextVal = parseFloat(Math.max(88, Math.min(99.8, lastVal + (target - lastVal) * 0.1 + (Math.random() * 0.4 - 0.2))).toFixed(1));
+        return [...prev.slice(1), nextVal];
+      });
+      
+      // Update POP requests
+      setPopTrafficData(prev => {
+        return prev.map(p => {
+          const delta = Math.floor(Math.random() * 15) + 5;
+          return {
+            ...p,
+            requests: p.requests + delta
+          };
+        });
+      });
     }, 1500);
     return () => clearInterval(interval);
-  }, []);
+  }, [aiEnabled]);
 
   useEffect(() => {
     const total = cacheHits + cacheMiss;
@@ -96,7 +129,7 @@ export default function OverviewPage() {
       {/* Dynamic 4 Counter Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="glass-panel rounded-2xl p-5 shadow-lg relative overflow-hidden">
-          <div className="text-xs text-zinc-505 text-zinc-500 font-bold uppercase tracking-wider">실시간 요청 (RPS)</div>
+          <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">실시간 요청 (RPS)</div>
           <div className="text-2xl font-black text-zinc-100 mt-2 font-mono">{rpsData[rpsData.length - 1]} req/s</div>
           <div className="text-[10px] text-zinc-400 mt-1.5 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
@@ -105,7 +138,7 @@ export default function OverviewPage() {
         </div>
 
         <div className="glass-panel rounded-2xl p-5 shadow-lg">
-          <div className="text-xs text-zinc-505 text-zinc-500 font-bold uppercase tracking-wider">Edge 캐시 히트율 (CHR)</div>
+          <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">Edge 캐시 히트율 (CHR)</div>
           <div className="text-2xl font-black text-zinc-100 mt-2 font-mono">{hitRate}%</div>
           <div className="text-[10px] text-zinc-400 mt-1.5 flex items-center gap-1.5">
             {aiEnabled ? (
@@ -120,7 +153,7 @@ export default function OverviewPage() {
         </div>
 
         <div className="glass-panel rounded-2xl p-5 shadow-lg">
-          <div className="text-xs text-zinc-505 text-zinc-500 font-bold uppercase tracking-wider">절약된 원본 대역폭</div>
+          <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">절약된 원본 대역폭</div>
           <div className="text-2xl font-black text-zinc-100 mt-2 font-mono">
             {(cacheHits * 0.00018).toFixed(2)} GB
           </div>
@@ -131,7 +164,7 @@ export default function OverviewPage() {
 
         <div className="glass-panel rounded-2xl p-5 shadow-lg relative overflow-hidden">
           <div className="absolute top-0 right-0 w-16 h-16 bg-emerald-500/5 rounded-full blur-lg" />
-          <div className="text-xs text-zinc-505 text-zinc-500 font-bold uppercase tracking-wider">AI Caching 비용 절약</div>
+          <div className="text-xs text-zinc-500 font-bold uppercase tracking-wider">AI Caching 비용 절약</div>
           <div className="text-2xl font-black text-emerald-400 mt-2 font-mono">
             ${((cacheHits * (aiEnabled ? 0.75 : 0.0)) * 0.0024).toFixed(2)}
           </div>
@@ -168,7 +201,7 @@ export default function OverviewPage() {
                 {aiEnabled ? (
                   <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/20 border border-emerald-900/50 px-2 py-0.5 rounded">Active</span>
                 ) : (
-                  <span className="text-[10px] font-bold text-zinc-550 bg-zinc-900 border border-zinc-805 px-2 py-0.5 rounded">Disabled</span>
+                  <span className="text-[10px] font-bold text-zinc-550 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">Disabled</span>
                 )}
               </div>
               <div className="flex items-center justify-between p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-xl">
@@ -206,6 +239,30 @@ export default function OverviewPage() {
               </div>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* 2차 정밀 분석 차트 그리드 */}
+      <div className="space-y-4">
+        <h3 className="text-md font-bold text-zinc-200 flex items-center gap-2">
+          <Sparkles className="w-5 h-5 text-purple-400" />
+          상세 네트워크 & 캐싱 분석 패널
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <ResponseTimeComparisonChart 
+            edgeLatency={aiEnabled ? 12 : 95} 
+            originLatency={720} 
+            isAiEnabled={aiEnabled} 
+          />
+          
+          <ChrTrendChart 
+            data={chrTrendData} 
+            isAiEnabled={aiEnabled} 
+          />
+          
+          <GeographicalTrafficChart 
+            regions={popTrafficData} 
+          />
         </div>
       </div>
     </div>
